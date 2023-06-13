@@ -1,0 +1,87 @@
+# Setting Up Wake On LAN in Ubuntu
+Wake On LAN (WOL) allows you to turn on the computer from another device in the same network.
+
+## Determining Network Interface Card (NIC) name
+```bash
+sudo lshw -c network
+```
+Under the `Ethernet Interface` copy the `logical name`.
+
+## Enabling WOL in the BIOS
+### Using Integrated NIC
+In the BIOS enable "Wake up on PCI event", "Wake up on LAN" or similar option.
+### Using Non-Integrated NIC
+In the BIOS enable the option to allow USB and/or PCI devices to wake-up the computer.
+
+## Determining WOL support in NIC
+```bash
+sudo ethtool <name>
+```
+where `<name>` is the `logical name` you copied.
+
+The output would contain a line similar to `Supports Wake-on: <letters>` where `<letters>` contains the letter `g`, the NIC should support the [WOL Magic Packet](https://en.wikipedia.org/wiki/Wake-on-LAN#Magic_packet).
+
+## Enabling WOL in the NIC
+The above output would also contain a line similar to `Wake-on: <letters>` and if `<letters>` contains `g` and not `d`, then Magic Packet is enabled. However, if <letters> does contain d, WoL needs to be enabled by running
+```bash
+sudo ethtool -s <name> wol g
+```
+
+## Enabling WOL on every boot
+Find the path to `ethtool` running the following and copy the output.
+```bash
+sudo which ethtool
+```
+
+Create a file named `wol.service` at `/etc/systemd/system/`.
+```bash
+sudo nano /etc/systemd/system/wol.service
+```
+
+Paste the following
+```
+[Unit]
+Description=Enable Wake On Lan
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/ethtool -s <name> wol g
+
+[Install]
+WantedBy=basic.target
+```
+
+`Ctrl+S` to save and `Ctrl+X` to exit.
+
+Restart and enable the service.
+ ```bash
+sudo systemctl daemon-reload
+sudo systemctl enable wol.service
+```
+
+Check whether the service is running.
+```bash
+systemctl status wol
+```
+
+## Testing WOL
+### Installing gWakeOnLan
+[Download](https://www.muflone.com/gwakeonlan/english/download.html) `gwakeonlan` on a different computer running Ubuntu or use [WSL](https://learn.microsoft.com/en-us/windows/wsl/install).
+
+Navigate to the downloads folder and run
+```bash
+sudo dpkg -i ~/<downloads>/<filename>.deb
+```
+where `<downloads>` is the folder with the downloaded file and `<filename>` is the name of the file.
+
+### Finding MAC address
+To find the [MAC address](https://en.wikipedia.org/wiki/MAC_address) of the target computer run
+```bash
+ip addr show
+```
+Against your NIC name you should find a sequence of the format `FF:FF:FF:FF:FF:FF`. Copy this.
+
+### Listening for the MagicPacket
+TODO
+
+
