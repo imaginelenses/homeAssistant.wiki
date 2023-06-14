@@ -91,6 +91,8 @@ where `<name>` is the name of the NIC. You should see 1 line of output per Magic
 > **Note:** If your router supports sending Magic Packets you can send it on startup of the router and skip the following.
 
 ## Setting up WOL on ESPHome
+Paste the following to you ESPHome's `yaml` file.
+
 ### Adding a Button
 ```yaml
 # HA Server
@@ -100,12 +102,12 @@ button:
     name: "Start the Server"
     target_mac_address: <MAC>
 ```
+where `<MAC>` is the MAC address of the computer you want to turn on.
 
 ### Configuring ESPHome to press the button on Startup
 ```yaml
 esphome:
-  name: node
-  friendly_name: node
+  # ...
   on_boot:
     priority: 800
     then:
@@ -113,6 +115,8 @@ esphome:
           wifi.connected:
       - button.press: "start_server"
 ```
-
+where `...` represents additional configuration you may already have.
+ 
 Save and install the code.
+
 You can now test by listening for the Magic Packet by pressing the button manually and then by turning off and on both the server and ESPHome (turn off and on the main supply). 
