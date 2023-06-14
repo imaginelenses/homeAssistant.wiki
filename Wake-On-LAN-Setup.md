@@ -82,6 +82,37 @@ ip addr show
 Against your NIC name you should find a sequence of the format `FF:FF:FF:FF:FF:FF`. Copy this.
 
 ### Listening for the MagicPacket
-TODO
+On the computer you want to turn on, run the following
+```bash
+sudo tcpdump -UlnXi <name> ether proto 0x0842 or udp port 9 2>/dev/null | grep -P '((25[0-5]|(2[0-4]|1[0-9]|[1-9]|)[0-9])(\.(?!$)|$)){4}'
+```
+where `<name>` is the name of the NIC. You should see 1 line of output per Magic Packet received with IP address of the device sending the packet. 
 
+> **Note:** If your router supports sending Magic Packets you can send it on startup of the router and skip the following.
 
+## Setting up WOL on ESPHome
+### Adding a Button
+```yaml
+# HA Server
+button:
+  - platform: wake_on_lan
+    id: "start_server"
+    name: "Start the Server"
+    target_mac_address: <MAC>
+```
+
+### Configuring ESPHome to press the button on Startup
+```yaml
+esphome:
+  name: node
+  friendly_name: node
+  on_boot:
+    priority: 800
+    then:
+      - wait_until: 
+          wifi.connected:
+      - button.press: "start_server"
+```
+
+Save and install the code.
+You can now test by listening for the Magic Packet by pressing the button manually and then by turning off and on both the server and ESPHome (turn off and on the main supply). 
