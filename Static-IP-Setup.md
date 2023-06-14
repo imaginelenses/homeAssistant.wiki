@@ -30,7 +30,7 @@ If you already have a file similar to `00-installer-config.yaml` modify it else 
 network:
   version: 2
   ethernets:
-    enp9s0:
+    <name>:
       dhcp4: false
       addresses:
         - XXX.XXX.XXX.XXX/YY
@@ -40,8 +40,8 @@ network:
       nameservers:
         addresses: [8.8.8.8, 8.8.4.4]
 ```
-where 
-
+where,
+* `<name>` is your NIC name
 * `XXX.XXX.XXX.XXX` is your Static IP 
 * `YY` is your Netmask
 * `ZZZ.ZZZ.ZZZ.ZZZ` is your Default Gateway
